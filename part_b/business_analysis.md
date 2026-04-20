@@ -1,38 +1,46 @@
-## B1. Problem Formulation
+B1. Problem Formulation
 
 ### (a)
-The target variable is **items_sold**.
+In this scenario, our objective is to forecast the quantity of items that will be sold in a retail establishment during a promotional event.
 
-The input features include store size, promotion type, location type, competition density, and time-based features such as month and festival indicators.
+Thus, the target variable is **items_sold**.
 
-This is a **supervised regression problem** because the goal is to predict a continuous numerical value (number of items sold).
+The input features may encompass factors such as the size of the store, the nature of the promotion, the location (whether urban or rural), the level of competition surrounding the store, and temporal features like the month or the occurrence of a festival.
 
----
+This constitutes a **supervised learning regression problem** since we are estimating a numerical value (items sold) rather than categorizing it.
 
 ### (b)
-Using total sales revenue as a target variable can be misleading because revenue depends on pricing, discounts, and product mix.
+Utilizing total revenue as a metric is not always advisable, as revenue figures can fluctuate due to factors such as pricing strategies, discounts, or high-cost products.
 
-Items sold (sales volume) is a more reliable measure because it directly reflects customer demand and promotion effectiveness.
+For instance, a retailer might generate substantial revenue by selling a limited number of high-priced items; however, this does not necessarily indicate that the promotional efforts were successful.
 
-This illustrates the principle that the target variable should align closely with the business objective and should not be influenced by external or confounding factors.
+The quantity of items sold serves as a more accurate indicator, as it directly reflects the volume of products purchased by customers.
+
+This highlights a crucial concept in machine learning:
+it is essential to select a target variable that genuinely aligns with the business objectives.
 
 ---
 
 ### (c)
-Instead of using a single global model, a better approach is to use **segmented models** based on store type or location (urban, semi-urban, rural).
+Utilizing a single model for all 50 stores may not yield optimal results, as various stores exhibit distinct behaviors.
 
-Alternatively, a hierarchical or cluster-based modeling approach can be used.
+For instance, urban stores and rural stores might react differently to identical promotions.
 
-This accounts for differences in customer behavior across stores and improves prediction accuracy.
+A more effective strategy is to categorize stores according to their attributes (such as location or size) and develop individual models, or to adequately incorporate these variations into the model.
 
+This approach enhances accuracy and renders predictions more realistic.
+
+---
 ## B2. Data and EDA Strategy
 
 ### (a)
-The data from different tables should be joined using appropriate keys such as store_id, promotion_id, and date.
+The data is sourced from various tables, necessitating their integration.
 
-The final dataset should have one row per **store per day (or per transaction period)**.
+We can merge them by utilizing shared columns such as store_id and date.
 
-Aggregations such as total items sold, average basket size, and total visits per period should be computed before modeling.
+The resulting dataset ought to contain a single row for each store corresponding to each day or time frame.
+
+Prior to modeling, we can compute valuable metrics such as total items sold daily, average basket size, or the number of visits.
 
 ---
 
@@ -55,46 +63,58 @@ These insights help in feature engineering and model selection.
 
 ---
 
+### (b)
+Prior to constructing the model, it is essential to examine the data.
+
+Several key aspects to investigate include:
+
+- Distribution of items_sold → to determine whether the data is balanced or skewed
+- Effectiveness of various promotions → to identify which promotion yields better results
+- Trends over time → to assess seasonality (such as festivals or weekends)
+- Correlation among variables → to comprehend relationships
+
+These procedures assist us in gaining a deeper understanding of the data and in identifying which features are significant.
 ### (c)
-If 80% of transactions have no promotion, the dataset is imbalanced.
+If most transactions (like 80%) happen without promotion, the data is imbalanced.
 
-This may cause the model to underestimate the effect of promotions.
+This can make the model ignore the effect of promotions.
 
-To address this:
-- Use stratified sampling or weighting
-- Create separate models for promotion vs non-promotion
-- Perform resampling techniques
+To handle this, we can:
+- Give more importance (weight) to promotion data  
+- Analyze promotion and non-promotion separately  
+- Use better sampling techniques  
 
-## B3. Model Evaluation and Deployment
+---
+
+## B3. Model Assessment and Implementation
 
 ### (a)
-The data should be split using a **time-based split**, where earlier data is used for training and recent data for testing.
+Given that this data is time-dependent, it is essential to partition the data according to time.
 
-A random split is inappropriate because it can leak future information into the training set.
+The older dataset is utilized for training purposes, while the more recent dataset is reserved for testing.
 
-Evaluation metrics:
-- **RMSE**: Measures overall prediction error
-- **MAE**: Measures average absolute error
+A random division is inappropriate as it may intermix historical and future data, which is not realistic.
 
-Lower values indicate better performance.
+For the purpose of evaluation, we can employ:
+- RMSE → indicates the extent to which predictions deviate from actual values
+- MAE → represents the average error
+
+Lower values indicate superior performance.
 
 ---
 
 ### (b)
-Feature importance can be used to identify which variables influenced the model’s prediction.
+Feature importance aids in comprehending the rationale behind the model's decisions.
 
-For example, seasonal features (month, festivals) may explain why different promotions are recommended at different times.
+For instance, the model might suggest varying promotions in December and March due to seasonal variations or holidays.
 
-These insights can be communicated to the marketing team using charts and simple explanations.
-
----
+We can clarify this to the marketing team by utilizing straightforward charts and illustrations, demonstrating which features impacted the decision.
 
 ### (c)
-The trained model should be saved using tools like joblib or pickle.
+Upon completion of training, the model can be preserved utilizing tools such as pickle or joblib.
 
-New monthly data should be processed using the same pipeline and fed into the model to generate predictions.
+Every month, fresh data is organized in the identical format and fed into the model to obtain predictions.
 
-Monitoring should include:
-- Tracking prediction errors over time
-- Detecting data drift
-- Retraining the model when performance degrades
+It is also essential to oversee the model by assessing whether errors are escalating over time.
+
+Should performance decline, we have the option to retrain the model with the new data.
